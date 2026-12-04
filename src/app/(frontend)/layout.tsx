@@ -18,7 +18,7 @@ const defaultDescription =
   'Ordering custom team apparel and merchandise has never been easier. Screen printing, embroidery, and full-service brand merch for teams, schools, and businesses.'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://kocreators.com'),
+  metadataBase: new URL('https://www.kocreators.com'),
   title: { default: defaultTitle, template: `%s — ${siteName}` },
   description: defaultDescription,
   openGraph: {

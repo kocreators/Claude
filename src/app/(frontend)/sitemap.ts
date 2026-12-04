@@ -3,7 +3,7 @@ import { getCachedPayload } from '@/lib/getCachedPayload'
 
 export const revalidate = 3600
 
-const baseUrl = 'https://kocreators.com'
+const baseUrl = 'https://www.kocreators.com'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const payload = await getCachedPayload()
