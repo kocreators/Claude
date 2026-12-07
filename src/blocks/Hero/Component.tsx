@@ -73,7 +73,7 @@ export function HeroBlock({ block }: { block: any }) {
         )}
         <h1 className="text-display max-w-3xl drop-shadow-[0_2px_16px_rgba(0,0,0,0.5)]">
           {headlineLines.length > 0
-            ? headlineLines.map((line: string, i: number) => <span key={i} className="block">{line}</span>)
+            ? headlineLines.map((line: string, i: number) => <span key={i} className="block">{line}{' '}</span>)
             : block.headline}
         </h1>
         {block.subhead && (

@@ -36,7 +36,7 @@ export function FaqAccordion({
               {headlineLines.length > 0
                 ? headlineLines.map((line, i) => (
                     <span key={i} className="block">
-                      {line}
+                      {line}{' '}
                     </span>
                   ))
                 : heading}

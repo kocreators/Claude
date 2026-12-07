@@ -17,7 +17,7 @@ export function PromoSpotlightBlock({ block }: { block: any }) {
         <div className="mb-14 grid gap-8 md:grid-cols-3 md:items-end">
           <h2 className="text-4xl leading-[0.95] md:col-span-3 md:text-[clamp(2.5rem,5.9vw,3rem)] xl:col-span-2 xl:text-5xl">
             {headlineLines.length > 0
-              ? headlineLines.map((line: string, i: number) => <span key={i} className="block">{line}</span>)
+              ? headlineLines.map((line: string, i: number) => <span key={i} className="block">{line}{' '}</span>)
               : block.heading}
           </h2>
           {block.body && (

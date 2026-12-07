@@ -15,7 +15,7 @@ const inter = Inter({
 const siteName = 'Kocreators'
 const defaultTitle = 'Kocreators — Custom Team Apparel & Merchandise'
 const defaultDescription =
-  'Ordering custom team apparel and merchandise has never been easier. Screen printing, embroidery, and full-service brand merch for teams, schools, and businesses.'
+  'Kocreators makes custom team apparel, promotional products, and online brand stores for teams, schools, and businesses, with 2-day shipping nationwide. Screen printing and embroidery included.'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.kocreators.com'),

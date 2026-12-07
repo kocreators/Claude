@@ -15,7 +15,7 @@ export function CompanyStoresBlock({ block }: { block: any }) {
           {block.kicker && <p className="eyebrow mb-5">{block.kicker}</p>}
           <h2 className="mb-6 text-4xl leading-[0.95] md:text-5xl">
             {headlineLines.length > 0
-              ? headlineLines.map((line: string, i: number) => <span key={i} className="block">{line}</span>)
+              ? headlineLines.map((line: string, i: number) => <span key={i} className="block">{line}{' '}</span>)
               : block.heading}
           </h2>
           {block.body && <p className="mb-8 max-w-md text-canvas-light/75">{block.body}</p>}
