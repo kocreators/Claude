@@ -90,7 +90,6 @@ export function GiftForm() {
   const [state, formAction, pending] = useActionState(submitGiftForm, initialState)
   // Controlled fields so nothing is wiped if the server sends back an error.
   const [values, setValues] = useState<Values>(EMPTY)
-  const [adult, setAdult] = useState(false)
 
   const bind = (name: string) => ({
     id: `gift-${name}`,
@@ -110,9 +109,7 @@ export function GiftForm() {
         </span>
         <h2 className="mb-3 text-3xl font-extrabold normal-case tracking-tight text-neutral-900">You&rsquo;re all set.</h2>
         <p className="max-w-md text-neutral-600">
-          Thanks{values.firstName ? `, ${values.firstName}` : ''}. We have your details and your jacket, backpack and
-          wine will be on their way soon. Keep an eye out for the delivery, as the wine needs an adult
-          signature.
+          Thanks{values.firstName ? `, ${values.firstName}` : ''}. We have your details, and your jacket and backpack will be on their way soon.
         </p>
       </div>
     )
@@ -216,20 +213,6 @@ export function GiftForm() {
         />
       </Field>
 
-      <label className="flex items-start gap-2.5 text-[13px] text-neutral-700 sm:col-span-6">
-        <input
-          type="checkbox"
-          name="adultSignature"
-          value="yes"
-          required
-          checked={adult}
-          onChange={(e) => setAdult(e.target.checked)}
-          className="mt-0.5 h-4 w-4 accent-[#E01F26]"
-        />
-        <span>
-          I&rsquo;m 21 or older, and someone 21+ will be available to sign for the wine. <span>*</span>
-        </span>
-      </label>
 
       {state.status === 'error' && <p className="text-sm text-red-600 sm:col-span-6">{state.message}</p>}
 

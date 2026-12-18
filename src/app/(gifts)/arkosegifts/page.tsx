@@ -6,7 +6,7 @@ import { GiftForm } from './GiftForm'
 // Payload page), and noindex so it stays out of search results.
 export const metadata: Metadata = {
   title: 'A Gift From Arkose Labs',
-  description: 'Tell us where to send your Arkose Labs jacket, backpack and wine.',
+  description: 'Tell us where to send your Arkose Labs jacket and backpack.',
   robots: { index: false, follow: false },
 }
 
@@ -26,9 +26,8 @@ export default function ArkoseGiftsPage() {
             Thank you for a great year.
           </h1>
           <p className="mt-[2.2vh] text-base leading-relaxed text-white/85 lg:text-[clamp(0.9rem,1.9vh,1.0625rem)]">
-            To show our appreciation, we&rsquo;re sending you an Arkose Labs jacket and backpack, along with a
-            bottle of wine to toast the year. Tell us where to send it and we&rsquo;ll ship it straight to your
-            door.
+            To show our appreciation, we&rsquo;re sending you a gift: an Arkose Labs jacket and backpack. Tell us
+            where to send it and we&rsquo;ll ship it straight to your door.
           </p>
 
           <div className="mt-[3.5vh] grid grid-cols-2 gap-3">
@@ -63,7 +62,6 @@ export default function ArkoseGiftsPage() {
               </figcaption>
             </figure>
           </div>
-          <p className="mt-3 text-sm text-white/60">Plus a bottle of wine to toast the year.</p>
         </div>
       </div>
 

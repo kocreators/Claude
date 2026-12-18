@@ -60,9 +60,6 @@ export async function submitGiftForm(_prev: GiftFormState, formData: FormData): 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) {
       return { status: 'error', message: 'Please enter a valid email address.' }
     }
-    if (formData.get('adultSignature') !== 'yes') {
-      return { status: 'error', message: 'Please confirm someone 21 or older can sign for the wine.' }
-    }
 
     const name = `${v.firstName} ${v.lastName}`.trim()
     const addressBlock = [
@@ -78,7 +75,6 @@ export async function submitGiftForm(_prev: GiftFormState, formData: FormData): 
       'Arkose Labs holiday gift request (kocreators.com/arkosegifts)',
       '',
       ...FIELDS.filter(([key]) => v[key]).map(([key, label]) => `${label}: ${v[key]}`),
-      'Adult (21+) signature confirmed: yes',
     ].join('\n')
 
     let saved = false
@@ -123,9 +119,8 @@ export async function submitGiftForm(_prev: GiftFormState, formData: FormData): 
           text: `${summary}\n\nShip to:\n${name}\n${addressBlock}`,
           html: `<div style="font-family:Arial,sans-serif;font-size:14px;color:#111">
 <h2 style="margin:0 0 4px">New Arkose Labs gift request</h2>
-<p style="margin:0 0 16px;color:#666">Jacket + backpack + wine &middot; submitted at kocreators.com/arkosegifts</p>
-<table style="border-collapse:collapse">${rows}
-<tr><td style="padding:6px 12px 6px 0;color:#666">21+ signature</td><td style="padding:6px 0">Confirmed</td></tr></table>
+<p style="margin:0 0 16px;color:#666">Jacket + backpack &middot; submitted at kocreators.com/arkosegifts</p>
+<table style="border-collapse:collapse">${rows}</table>
 <h3 style="margin:20px 0 4px">Ship to</h3>
 <p style="margin:0;white-space:pre-wrap">${escape(`${name}\n${addressBlock}`)}${v.phone ? `\n${escape(v.phone)}` : ''}</p>
 </div>`,
