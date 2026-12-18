@@ -26,8 +26,8 @@ const COUNTRIES = [
 ]
 
 const inputClass =
-  'w-full rounded-[3px] border border-neutral-300 bg-white px-4 py-3 text-[15px] text-neutral-900 placeholder:text-neutral-400 focus:border-[#E01F26] focus:outline-none focus:ring-1 focus:ring-[#E01F26]'
-const selectClass = `${inputClass} appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23333' stroke-width='1.5'/%3E%3C/svg%3E")] bg-[length:12px_8px] bg-[right_1rem_center] bg-no-repeat pr-10`
+  'w-full rounded-[3px] border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-[#E01F26] focus:outline-none focus:ring-1 focus:ring-[#E01F26]'
+const selectClass = `${inputClass} appearance-none pr-9`
 
 type Values = Record<string, string>
 const EMPTY: Values = {
@@ -52,7 +52,7 @@ function Field({
   label,
   htmlFor,
   required,
-  className = '',
+  className = 'sm:col-span-3',
   children,
 }: {
   label: string
@@ -63,12 +63,26 @@ function Field({
 }) {
   return (
     <div className={className}>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold text-neutral-800">
+      <label htmlFor={htmlFor} className="mb-1 block text-[13px] font-semibold text-neutral-800">
         {label}
         {required && <span className="text-neutral-800"> *</span>}
       </label>
       {children}
     </div>
+  )
+}
+
+function Chevron() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="12"
+      height="8"
+      viewBox="0 0 12 8"
+      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-neutral-600"
+    >
+      <path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
   )
 }
 
@@ -94,7 +108,7 @@ export function GiftForm() {
             <path d="M20 6 9 17l-5-5" />
           </svg>
         </span>
-        <h2 className="mb-3 text-3xl font-extrabold tracking-tight text-neutral-900">You&rsquo;re all set.</h2>
+        <h2 className="mb-3 text-3xl font-extrabold normal-case tracking-tight text-neutral-900">You&rsquo;re all set.</h2>
         <p className="max-w-md text-neutral-600">
           Thanks{values.firstName ? `, ${values.firstName}` : ''}. We have your details and your jacket, backpack and
           wine will be on their way soon. Keep an eye out for the delivery, as the wine needs an adult
@@ -105,7 +119,7 @@ export function GiftForm() {
   }
 
   return (
-    <form action={formAction} className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+    <form action={formAction} className="grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-6">
       {/* Honeypot: hidden from people, filled in by bots. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
@@ -135,35 +149,39 @@ export function GiftForm() {
         <input {...bind('phone')} type="tel" autoComplete="tel" placeholder="(555) 555-5555" className={inputClass} />
       </Field>
 
-      <Field label="Shipping address" htmlFor="gift-address1" required className="sm:col-span-2">
+      <Field label="Shipping address" htmlFor="gift-address1" required className="sm:col-span-4">
         <input {...bind('address1')} required autoComplete="address-line1" placeholder="Street address" className={inputClass} />
       </Field>
-      <Field label="Apartment, suite, floor" htmlFor="gift-address2" className="sm:col-span-2">
+      <Field label="Apt, suite, floor" htmlFor="gift-address2" className="sm:col-span-2">
         <input {...bind('address2')} autoComplete="address-line2" placeholder="Suite 100" className={inputClass} />
       </Field>
 
-      <Field label="City" htmlFor="gift-city" required>
+      <Field label="City" htmlFor="gift-city" required className="sm:col-span-2">
         <input {...bind('city')} required autoComplete="address-level2" className={inputClass} />
       </Field>
-      <Field label="State / Region" htmlFor="gift-state" required>
+      <Field label="State / Region" htmlFor="gift-state" required className="sm:col-span-2">
         <input {...bind('state')} required autoComplete="address-level1" className={inputClass} />
       </Field>
 
-      <Field label="ZIP / Postal code" htmlFor="gift-zip" required>
+      <Field label="ZIP / Postal code" htmlFor="gift-zip" required className="sm:col-span-2">
         <input {...bind('zip')} required autoComplete="postal-code" className={inputClass} />
       </Field>
-      <Field label="Country" htmlFor="gift-country" required>
-        <select {...bind('country')} required autoComplete="country-name" className={selectClass}>
+      <Field label="Country" htmlFor="gift-country" required className="sm:col-span-2">
+        <div className="relative">
+          <select {...bind('country')} required autoComplete="country-name" className={selectClass}>
           {COUNTRIES.map((c) => (
             <option key={c} value={c}>
               {c}
             </option>
           ))}
         </select>
+          <Chevron />
+        </div>
       </Field>
 
-      <Field label="Jacket size" htmlFor="gift-jacketSize" required>
-        <select {...bind('jacketSize')} required className={selectClass}>
+      <Field label="Jacket size" htmlFor="gift-jacketSize" required className="sm:col-span-2">
+        <div className="relative">
+          <select {...bind('jacketSize')} required className={selectClass}>
           <option value="" disabled>
             Select size
           </option>
@@ -173,27 +191,32 @@ export function GiftForm() {
             </option>
           ))}
         </select>
+          <Chevron />
+        </div>
       </Field>
-      <Field label="Fit" htmlFor="gift-fit" required>
-        <select {...bind('fit')} required className={selectClass}>
+      <Field label="Fit" htmlFor="gift-fit" required className="sm:col-span-2">
+        <div className="relative">
+          <select {...bind('fit')} required className={selectClass}>
           <option value="" disabled>
             Select fit
           </option>
           <option value="Men's">Men&rsquo;s</option>
           <option value="Women's">Women&rsquo;s</option>
         </select>
+          <Chevron />
+        </div>
       </Field>
 
-      <Field label="Delivery notes" htmlFor="gift-notes" className="sm:col-span-2">
+      <Field label="Delivery notes" htmlFor="gift-notes" className="sm:col-span-6">
         <textarea
           {...bind('notes')}
-          rows={3}
+          rows={2}
           placeholder="Gate code, reception hours, anything the courier should know"
           className={inputClass}
         />
       </Field>
 
-      <label className="flex items-start gap-3 text-sm text-neutral-700 sm:col-span-2">
+      <label className="flex items-start gap-2.5 text-[13px] text-neutral-700 sm:col-span-6">
         <input
           type="checkbox"
           name="adultSignature"
@@ -208,17 +231,14 @@ export function GiftForm() {
         </span>
       </label>
 
-      <div className="sm:col-span-2">
+      {state.status === 'error' && <p className="text-sm text-red-600 sm:col-span-6">{state.message}</p>}
+
+      <div className="flex flex-wrap items-center gap-4 sm:col-span-6">
         <Turnstile />
-      </div>
-
-      {state.status === 'error' && <p className="text-sm text-red-600 sm:col-span-2">{state.message}</p>}
-
-      <div className="sm:col-span-2">
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-[3px] bg-[#E01F26] px-8 py-4 text-base font-bold text-white transition hover:bg-[#c41a20] disabled:opacity-60 sm:w-auto"
+          className="w-full rounded-[3px] bg-[#E01F26] px-8 py-3.5 text-base font-bold text-white transition hover:bg-[#c41a20] disabled:opacity-60 sm:w-auto"
         >
           {pending ? 'Sending…' : 'Send my gift'}
         </button>
