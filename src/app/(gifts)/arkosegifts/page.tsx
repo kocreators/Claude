@@ -10,12 +10,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-// On desktop the page is sized to the window below the 80px site header, and
+// On desktop the page is sized to the window, and
 // the heading, photos and padding scale with the window height, so the whole
 // thing fits on one screen without scrolling.
 export default function ArkoseGiftsPage() {
   return (
-    <section className="grid lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[1fr_1.15fr]">
+    <section className="grid lg:min-h-svh lg:grid-cols-[1fr_1.15fr]">
       {/* Left: the gift */}
       <div className="flex items-center bg-[#1C1C1E] px-6 py-10 text-white md:px-10 lg:px-12 lg:py-[3vh]">
         <div className="mx-auto w-full max-w-xl">
