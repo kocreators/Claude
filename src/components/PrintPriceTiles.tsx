@@ -192,25 +192,39 @@ function PriceTable({ product }: { product: PrintProduct }) {
             ))}
           </div>
         )}
-        {hasRush && (
-          <div className="flex gap-2" aria-label="Turnaround">
-            {[
-              ['Standard', false],
-              ['Rush', true],
-            ].map(([label, value]) => (
-              <button
-                key={String(label)}
-                type="button"
-                onClick={() => setRush(value as boolean)}
-                aria-pressed={rush === value}
-                className={`label border px-3 py-2 ${rush === value ? 'border-ink bg-ink text-canvas-light' : 'border-ink/20 hover:border-ink'}`}
-              >
-                {label} turnaround
-              </button>
-            ))}
-          </div>
-        )}
       </div>
+
+      {/* Standard vs rush: two buttons side by side so it's obvious which prices are showing */}
+      <div className="mt-5">
+        <p className="label mb-2 text-ink/60">Production time</p>
+        <div className="grid max-w-xl grid-cols-2 border border-ink" role="group" aria-label="Production time">
+          <button
+            type="button"
+            onClick={() => setRush(false)}
+            aria-pressed={!rush}
+            className={`px-4 py-3 text-left ${!rush ? 'bg-ink text-canvas-light' : 'bg-canvas-light hover:bg-canvas'}`}
+          >
+            <span className="label block">Standard production</span>
+            <span className="block text-xs opacity-70">Regular turnaround</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setRush(true)}
+            aria-pressed={rush}
+            disabled={!hasRush}
+            className={`border-l border-ink px-4 py-3 text-left disabled:cursor-not-allowed disabled:opacity-40 ${rush ? 'bg-brand text-canvas-light' : 'bg-canvas-light hover:bg-canvas'}`}
+          >
+            <span className="label block">Rush production ⚡</span>
+            <span className="block text-xs opacity-70">{hasRush ? 'Faster turnaround, higher price' : 'Not available for this product'}</span>
+          </button>
+        </div>
+      </div>
+
+      {rush && (
+        <p className="mt-4 border-l-4 border-brand bg-canvas px-4 py-2 text-sm">
+          <strong>You&apos;re viewing rush production prices.</strong> Choose Standard production to see regular prices.
+        </p>
+      )}
 
       <p className="mt-4 text-xs text-ink/60">Price per piece, with the order total underneath. Shipping not included.</p>
       <div className="mt-2 overflow-x-auto border border-ink/10">
