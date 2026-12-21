@@ -247,7 +247,7 @@ function PriceTable({ product }: { product: PrintProduct }) {
 
       <p className="mt-4 text-xs text-ink/60">Price per piece, with the order total underneath. Shipping not included.</p>
       <div className="mt-2 overflow-x-auto border border-ink/10">
-        <table className="w-full min-w-[560px] border-collapse text-sm">
+        <table className="w-full min-w-[720px] border-collapse text-sm">
           <thead className="bg-canvas">
             <tr className="text-left">
               <th className="label px-3 py-3">{product.optionLabel}</th>
@@ -266,9 +266,9 @@ function PriceTable({ product }: { product: PrintProduct }) {
               const set = rush ? r.rush : r.regular
               return (
                 <tr key={i} className="border-t border-ink/10">
-                  <td className="px-3 py-3 font-semibold">{r.option}</td>
+                  <td className="whitespace-nowrap px-3 py-3 font-semibold">{r.option}</td>
                   {product.hasTiers && <td className="px-3 py-3 text-ink/70">{r.tier}</td>}
-                  {showSides && <td className="px-3 py-3 text-ink/70">{r.side}</td>}
+                  {showSides && <td className="whitespace-nowrap px-3 py-3 text-ink/70">{r.side}</td>}
                   <td className="whitespace-nowrap px-3 py-3 text-ink/70">
                     {daysText(rush ? r.days?.rush : r.days?.standard) || '—'}
                   </td>

@@ -6,8 +6,10 @@
 // month, so a price change in KodaFlow shows up here within 30 days (or right
 // away after a redeploy).
 
+// Bump FEED_VERSION when the feed's shape changes, so the month-long cache starts fresh.
+const FEED_VERSION = '2'
 const PRINT_PRICES_URL =
-  process.env.PRINT_PRICES_URL || 'https://kodaflow.kocreators.com/api/users?action=print-prices'
+  (process.env.PRINT_PRICES_URL || 'https://kodaflow.kocreators.com/api/users?action=print-prices') + `&v=${FEED_VERSION}`
 
 const ONE_MONTH = 60 * 60 * 24 * 30
 
