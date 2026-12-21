@@ -1,0 +1,250 @@
+'use client'
+
+import { useEffect, useMemo, useRef, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { productsForTile, type PrintPrices, type PrintProduct } from '@/lib/printPrices'
+
+// The product tiles on /services/print-signage. A tile with a price sheet opens it
+// in a dialog; any other tile behaves as before (links out if it has a URL).
+
+const TIERS = ['Economy', 'Value', 'Premium'] as const
+const money = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const each = (n: number) => (n < 1 ? '$' + n.toFixed(2) : money(n)) + ' ea'
+
+const tileClass =
+  'group block w-full border border-ink/10 bg-canvas-light p-3 text-left transition-shadow duration-300 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] md:p-4'
+
+function TileBody({ item, cta }: { item: any; cta?: string }) {
+  return (
+    <>
+      <div className="relative mb-4 aspect-square overflow-hidden bg-canvas">
+        {typeof item.image === 'object' && item.image?.url ? (
+          <Image
+            src={item.image.url}
+            alt={item.image.alt || item.label}
+            fill
+            sizes="25vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="absolute inset-0 bg-ink-soft" />
+        )}
+      </div>
+      <div className="flex items-center justify-between gap-2 border-t border-ink/10 pt-3">
+        <span className="label text-ink">{item.label}</span>
+        {cta ? (
+          <span className="label whitespace-nowrap text-brand">{cta}</span>
+        ) : (
+          item.url && <span className="text-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100">→</span>
+        )}
+      </div>
+    </>
+  )
+}
+
+export function PrintPriceTiles({ items, prices }: { items: any[]; prices: PrintPrices }) {
+  const [open, setOpen] = useState<{ title: string; keys: string[] } | null>(null)
+  const allKeys = prices.products.map((p) => p.key)
+
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-5 md:grid-cols-4 md:gap-6">
+        {items.map((item, i) => {
+          const keys = productsForTile(item.label, prices)
+          if (keys.length) {
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setOpen({ title: item.label, keys })}
+                className={tileClass}
+                aria-haspopup="dialog"
+              >
+                <TileBody item={item} cta="Prices →" />
+              </button>
+            )
+          }
+          const Tag = item.url ? 'a' : 'div'
+          const linkProps = item.url ? { href: item.url, target: '_blank', rel: 'noopener noreferrer' } : {}
+          return (
+            <Tag key={i} {...linkProps} className={tileClass}>
+              <TileBody item={item} />
+            </Tag>
+          )
+        })}
+      </div>
+
+      <div className="mt-8 flex justify-center">
+        <button type="button" className="btn-outline" onClick={() => setOpen({ title: 'Print & signage prices', keys: allKeys })}>
+          See all print &amp; signage prices
+        </button>
+      </div>
+
+      {open && <PriceDialog title={open.title} keys={open.keys} prices={prices} onClose={() => setOpen(null)} />}
+    </>
+  )
+}
+
+function PriceDialog({ title, keys, prices, onClose }: { title: string; keys: string[]; prices: PrintPrices; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const products = keys.map((k) => prices.products.find((p) => p.key === k)).filter(Boolean) as PrintProduct[]
+  const [key, setKey] = useState(products[0]?.key)
+  const product = products.find((p) => p.key === key) || products[0]
+
+  useEffect(() => {
+    const d = ref.current
+    if (d && !d.open) d.showModal()
+    const close = () => onClose()
+    d?.addEventListener('close', close)
+    return () => d?.removeEventListener('close', close)
+  }, [onClose])
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="print-prices-title"
+      className="m-auto max-h-[90vh] w-[min(1000px,94vw)] overflow-hidden bg-canvas-light p-0 text-ink backdrop:bg-ink/60"
+      onClick={(e) => e.target === ref.current && ref.current?.close()}
+    >
+      <div className="flex max-h-[90vh] flex-col">
+        <div className="flex items-start justify-between gap-4 border-b border-ink/10 px-5 py-4 md:px-8 md:py-6">
+          <div>
+            <p className="label mb-1 text-brand">Print &amp; signage prices</p>
+            <h2 id="print-prices-title" className="text-3xl md:text-4xl">{title}</h2>
+          </div>
+          <button type="button" onClick={() => ref.current?.close()} className="label border border-ink/20 px-3 py-2 hover:border-ink" aria-label="Close prices">
+            Close ✕
+          </button>
+        </div>
+
+        {products.length > 1 && (
+          <div className="flex flex-wrap gap-2 border-b border-ink/10 px-5 py-3 md:px-8" role="tablist">
+            {products.map((p) => (
+              <button
+                key={p.key}
+                type="button"
+                role="tab"
+                aria-selected={p.key === product.key}
+                onClick={() => setKey(p.key)}
+                className={`label border px-3 py-2 ${p.key === product.key ? 'border-ink bg-ink text-canvas-light' : 'border-ink/20 hover:border-ink'}`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="overflow-y-auto px-5 py-5 md:px-8">
+          {product && <PriceTable key={product.key} product={product} />}
+          <p className="mt-6 text-sm text-ink/70">
+            {prices.note} Final pricing is confirmed with your proof. Prices updated {prices.updated}.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 px-5 py-4 md:px-8">
+          <p className="text-sm text-ink/70">Need a different size, stock or quantity? We&apos;ll quote it.</p>
+          <Link href="/start" className="btn-primary">Start a project</Link>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+function PriceTable({ product }: { product: PrintProduct }) {
+  const [tier, setTier] = useState<string>('All')
+  const [rush, setRush] = useState(false)
+  const hasRush = product.rows.some((r) => r.rush && Object.values(r.rush).some((v) => v != null))
+  const rows = useMemo(
+    () => product.rows.filter((r) => tier === 'All' || r.tier === tier),
+    [product, tier],
+  )
+  const showSides = new Set(product.rows.map((r) => r.side)).size > 1
+
+  return (
+    <div>
+      <p className="text-ink/80">
+        <strong>{product.base}</strong>
+        {product.note ? <span className="text-ink/60"> · {product.note}</span> : null}
+      </p>
+
+      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+        {product.hasTiers && (
+          <div className="flex flex-wrap gap-2" aria-label="Filter by tier">
+            {['All', ...TIERS].map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTier(t)}
+                aria-pressed={tier === t}
+                className={`label border px-3 py-2 ${tier === t ? 'border-brand bg-brand text-canvas-light' : 'border-ink/20 hover:border-ink'}`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        )}
+        {hasRush && (
+          <div className="flex gap-2" aria-label="Turnaround">
+            {[
+              ['Standard', false],
+              ['Rush', true],
+            ].map(([label, value]) => (
+              <button
+                key={String(label)}
+                type="button"
+                onClick={() => setRush(value as boolean)}
+                aria-pressed={rush === value}
+                className={`label border px-3 py-2 ${rush === value ? 'border-ink bg-ink text-canvas-light' : 'border-ink/20 hover:border-ink'}`}
+              >
+                {label} turnaround
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="mt-4 overflow-x-auto border border-ink/10">
+        <table className="w-full min-w-[560px] border-collapse text-sm">
+          <thead className="bg-canvas">
+            <tr className="text-left">
+              <th className="label px-3 py-3">{product.optionLabel}</th>
+              {product.hasTiers && <th className="label px-3 py-3">Tier</th>}
+              {showSides && <th className="label px-3 py-3">Printing</th>}
+              {product.qtys.map((q) => (
+                <th key={q} className="label px-3 py-3 text-right">{q.toLocaleString('en-US')} pcs</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => {
+              const set = rush ? r.rush : r.regular
+              return (
+                <tr key={i} className="border-t border-ink/10">
+                  <td className="px-3 py-3 font-semibold">{r.option}</td>
+                  {product.hasTiers && <td className="px-3 py-3 text-ink/70">{r.tier}</td>}
+                  {showSides && <td className="px-3 py-3 text-ink/70">{r.side}</td>}
+                  {product.qtys.map((q) => {
+                    const v = set?.[String(q)]
+                    return (
+                      <td key={q} className="px-3 py-3 text-right align-top">
+                        {v == null ? (
+                          <span className="text-ink/40">{rush ? 'No rush' : '—'}</span>
+                        ) : (
+                          <>
+                            <span className="font-semibold">{money(v)}</span>
+                            {q > 1 && <span className="block text-xs text-ink/55">{each(v / q)}</span>}
+                          </>
+                        )}
+                      </td>
+                    )
+                  })}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}

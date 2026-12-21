@@ -9,6 +9,7 @@ import { TrustedBrandsBlock } from '@/blocks/TrustedBrands/Component'
 import { CTABannerBlock } from '@/blocks/CTABanner/Component'
 import { PromoSpotlightBlock } from '@/blocks/PromoSpotlight/Component'
 import { FaqAccordion } from '@/components/FaqAccordion'
+import { getPrintPrices } from '@/lib/printPrices'
 
 export const revalidate = 60
 
@@ -51,6 +52,8 @@ export default async function ServiceDetailPage({ params }: Args) {
   const gallery = (service.gallery || []) as any[]
   const partnerBrands = (service.partnerBrands || []) as any[]
   const catalogItems = (service.catalogItems || []) as any[]
+  // Print & Signage tiles open price sheets kept in KodaFlow (cached ~monthly)
+  const printPrices = slug === 'print-signage' && catalogItems.length > 0 ? await getPrintPrices() : null
 
   const processStepsSection = processSteps.length > 0 && (
     <section className="bg-canvas-light py-5">
@@ -116,7 +119,7 @@ export default async function ServiceDetailPage({ params }: Args) {
       <div className="h-4 bg-canvas-light" />
 
       {catalogItems.length > 0 && (
-        <PromoSpotlightBlock block={{ heading: service.catalogHeading, items: catalogItems }} />
+        <PromoSpotlightBlock block={{ heading: service.catalogHeading, items: catalogItems, printPrices }} />
       )}
 
       {service.body && (
