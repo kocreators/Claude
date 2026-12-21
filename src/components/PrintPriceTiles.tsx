@@ -10,7 +10,7 @@ import { productsForTile, type PrintPrices, type PrintProduct } from '@/lib/prin
 
 const TIERS = ['Economy', 'Value', 'Premium'] as const
 const money = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const each = (n: number) => (n < 1 ? '$' + n.toFixed(2) : money(n)) + ' ea'
+const each = (n: number) => (n < 1 ? '$' + n.toFixed(3) : money(n)) + ' ea'
 
 const tileClass =
   'group block w-full border border-ink/10 bg-canvas-light p-3 text-left transition-shadow duration-300 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] md:p-4'
@@ -139,9 +139,13 @@ function PriceDialog({ title, keys, prices, onClose }: { title: string; keys: st
         )}
 
         <div className="overflow-y-auto px-5 py-5 md:px-8">
+          <p className="mb-5 border-l-4 border-brand bg-canvas px-4 py-3 text-sm">
+            <strong>Shipping is not included.</strong> Prices are for printing only. Shipping depends on your
+            location, order size and how fast you need it, and we quote it with your order.
+          </p>
           {product && <PriceTable key={product.key} product={product} />}
           <p className="mt-6 text-sm text-ink/70">
-            {prices.note} Final pricing is confirmed with your proof. Prices updated {prices.updated}.
+            Prices do not include shipping or sales tax. Final pricing is confirmed with your proof. Prices updated {prices.updated}.
           </p>
         </div>
 
@@ -207,7 +211,8 @@ function PriceTable({ product }: { product: PrintProduct }) {
         )}
       </div>
 
-      <div className="mt-4 overflow-x-auto border border-ink/10">
+      <p className="mt-4 text-xs text-ink/60">Price per piece, with the order total underneath. Shipping not included.</p>
+      <div className="mt-2 overflow-x-auto border border-ink/10">
         <table className="w-full min-w-[560px] border-collapse text-sm">
           <thead className="bg-canvas">
             <tr className="text-left">
@@ -215,7 +220,9 @@ function PriceTable({ product }: { product: PrintProduct }) {
               {product.hasTiers && <th className="label px-3 py-3">Tier</th>}
               {showSides && <th className="label px-3 py-3">Printing</th>}
               {product.qtys.map((q) => (
-                <th key={q} className="label px-3 py-3 text-right">{q.toLocaleString('en-US')} pcs</th>
+                <th key={q} className="label px-3 py-3 text-right">
+                  {q.toLocaleString('en-US')} {q === 1 ? 'pc' : 'pcs'}
+                </th>
               ))}
             </tr>
           </thead>
@@ -234,10 +241,14 @@ function PriceTable({ product }: { product: PrintProduct }) {
                         {v == null ? (
                           <span className="text-ink/40">{rush ? 'No rush' : '—'}</span>
                         ) : (
-                          <>
+                          q > 1 ? (
+                            <>
+                              <span className="font-semibold">{each(v / q)}</span>
+                              <span className="block text-xs text-ink/55">{money(v)} total</span>
+                            </>
+                          ) : (
                             <span className="font-semibold">{money(v)}</span>
-                            {q > 1 && <span className="block text-xs text-ink/55">{each(v / q)}</span>}
-                          </>
+                          )
                         )}
                       </td>
                     )
