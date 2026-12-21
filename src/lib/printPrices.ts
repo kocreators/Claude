@@ -17,6 +17,7 @@ export type PriceRow = {
   tier: 'Economy' | 'Value' | 'Premium' | null
   regular: Record<string, number | null>
   rush: Record<string, number | null> | null
+  days?: { standard: string | null; rush: string | null }
 }
 
 export type PrintProduct = {
@@ -30,7 +31,7 @@ export type PrintProduct = {
   rows: PriceRow[]
 }
 
-export type PrintPrices = { updated: string; note: string; products: PrintProduct[] }
+export type PrintPrices = { updated: string; note: string; productionNote?: string; products: PrintProduct[] }
 
 export async function getPrintPrices(): Promise<PrintPrices | null> {
   try {

@@ -13,6 +13,16 @@ const TIERS = ['Economy', 'Value', 'Premium'] as const
 const money = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const each = (n: number) => (n < 1 ? '$' + n.toFixed(3) : money(n)) + '/pc'
 
+// Production business days across a product's stocks, e.g. "2–6 business days"
+function dayRange(rows: PrintProduct['rows'], which: 'standard' | 'rush') {
+  const nums = rows.map((r) => r.days?.[which]).filter(Boolean).flatMap((d) => String(d).split('-').map(Number))
+  if (!nums.length) return null
+  const lo = Math.min(...nums)
+  const hi = Math.max(...nums)
+  return lo === hi ? String(lo) : `${lo}–${hi}`
+}
+const daysText = (d?: string | null) => (d ? `${d.replace('-', '–')} business day${d === '1' ? '' : 's'}` : null)
+
 const tileClass =
   'group block w-full border border-ink/10 bg-canvas-light p-3 text-left transition-shadow duration-300 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] md:p-4'
 
@@ -142,7 +152,8 @@ function PriceDialog({ title, keys, prices, onClose }: { title: string; keys: st
         <div className="overflow-y-auto px-5 py-5 md:px-8">
           <p className="mb-5 border-l-4 border-brand bg-canvas px-4 py-3 text-sm">
             <strong>Shipping is not included.</strong> Prices are for printing only. Shipping depends on your
-            location, order size and how fast you need it, and we quote it with your order.
+            location, order size and how fast you need it, and we quote it with your order. Production times
+            below don&apos;t include shipping transit time.
           </p>
           {product && <PriceTable key={product.key} product={product} />}
           <p className="mt-6 text-sm text-ink/70">
@@ -205,7 +216,7 @@ function PriceTable({ product }: { product: PrintProduct }) {
             className={`px-4 py-3 text-left ${!rush ? 'bg-ink text-canvas-light' : 'bg-canvas-light hover:bg-canvas'}`}
           >
             <span className="label block">Standard production</span>
-            <span className="block text-xs opacity-70">Regular turnaround</span>
+            <span className="block text-sm font-semibold">{daysText(dayRange(product.rows, 'standard')) || 'Regular turnaround'}</span>
           </button>
           <button
             type="button"
@@ -215,10 +226,18 @@ function PriceTable({ product }: { product: PrintProduct }) {
             className={`border-l border-ink px-4 py-3 text-left disabled:cursor-not-allowed disabled:opacity-40 ${rush ? 'bg-brand text-canvas-light' : 'bg-canvas-light hover:bg-canvas'}`}
           >
             <span className="label block">Rush production ⚡</span>
-            <span className="block text-xs opacity-70">{hasRush ? 'Faster turnaround, higher price' : 'Not available for this product'}</span>
+            <span className="block text-sm font-semibold">
+              {hasRush ? daysText(dayRange(product.rows, 'rush')) || 'Faster turnaround' : 'Not available for this product'}
+            </span>
           </button>
         </div>
       </div>
+
+      <p className="mt-3 text-xs text-ink/60">
+        Production time is counted in business days after you approve your proof. It does not include shipping
+        transit time from our production facilities in California, Texas and Kentucky. Exact days depend on the
+        paper, shown on each row below.
+      </p>
 
       {rush && (
         <p className="mt-4 border-l-4 border-brand bg-canvas px-4 py-2 text-sm">
@@ -234,6 +253,7 @@ function PriceTable({ product }: { product: PrintProduct }) {
               <th className="label px-3 py-3">{product.optionLabel}</th>
               {product.hasTiers && <th className="label px-3 py-3">Tier</th>}
               {showSides && <th className="label px-3 py-3">Printing</th>}
+              <th className="label px-3 py-3">Production</th>
               {product.qtys.map((q) => (
                 <th key={q} className="label whitespace-nowrap px-3 py-3 text-right">
                   {q.toLocaleString('en-US')} {q === 1 ? 'pc' : 'pcs'}
@@ -249,6 +269,9 @@ function PriceTable({ product }: { product: PrintProduct }) {
                   <td className="px-3 py-3 font-semibold">{r.option}</td>
                   {product.hasTiers && <td className="px-3 py-3 text-ink/70">{r.tier}</td>}
                   {showSides && <td className="px-3 py-3 text-ink/70">{r.side}</td>}
+                  <td className="whitespace-nowrap px-3 py-3 text-ink/70">
+                    {daysText(rush ? r.days?.rush : r.days?.standard) || '—'}
+                  </td>
                   {product.qtys.map((q) => {
                     const v = set?.[String(q)]
                     return (
