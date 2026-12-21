@@ -10,7 +10,7 @@ import { productsForTile, type PrintPrices, type PrintProduct } from '@/lib/prin
 
 const TIERS = ['Economy', 'Value', 'Premium'] as const
 const money = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const each = (n: number) => (n < 1 ? '$' + n.toFixed(3) : money(n)) + ' ea'
+const each = (n: number) => (n < 1 ? '$' + n.toFixed(3) : money(n)) + '/pc'
 
 const tileClass =
   'group block w-full border border-ink/10 bg-canvas-light p-3 text-left transition-shadow duration-300 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] md:p-4'
