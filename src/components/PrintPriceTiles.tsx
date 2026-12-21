@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { productsForTile, type PrintPrices, type PrintProduct } from '@/lib/printPrices'
+import { PaperGuide } from '@/components/PaperGuide'
 
 // The product tiles on /services/print-signage. A tile with a price sheet opens it
 // in a dialog; any other tile behaves as before (links out if it has a URL).
@@ -259,6 +260,8 @@ function PriceTable({ product }: { product: PrintProduct }) {
           </tbody>
         </table>
       </div>
+
+      <PaperGuide options={product.rows.map((r) => r.option)} />
     </div>
   )
 }
