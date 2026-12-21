@@ -261,7 +261,7 @@ function PriceTable({ product }: { product: PrintProduct }) {
         </table>
       </div>
 
-      <PaperGuide options={product.rows.map((r) => r.option)} />
+      <PaperGuide productKey={product.key} options={product.rows.map((r) => r.option)} />
     </div>
   )
 }
