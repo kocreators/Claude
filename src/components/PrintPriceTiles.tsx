@@ -31,14 +31,17 @@ function TileBody({ item, cta }: { item: any; cta?: string }) {
           <div className="absolute inset-0 bg-ink-soft" />
         )}
       </div>
-      <div className="flex items-center justify-between gap-2 border-t border-ink/10 pt-3">
-        <span className="label text-ink">{item.label}</span>
-        {cta ? (
-          <span className="label whitespace-nowrap text-brand">{cta}</span>
-        ) : (
-          item.url && <span className="text-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100">→</span>
-        )}
-      </div>
+      {cta ? (
+        <div className="border-t border-ink/10 pt-3">
+          <span className="label block text-ink">{item.label}</span>
+          <span className="label mt-1 block text-brand group-hover:underline">{cta}</span>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between gap-2 border-t border-ink/10 pt-3">
+          <span className="label text-ink">{item.label}</span>
+          {item.url && <span className="text-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100">→</span>}
+        </div>
+      )}
     </>
   )
 }
@@ -61,7 +64,7 @@ export function PrintPriceTiles({ items, prices }: { items: any[]; prices: Print
                 className={tileClass}
                 aria-haspopup="dialog"
               >
-                <TileBody item={item} cta="Prices →" />
+                <TileBody item={item} cta="View prices →" />
               </button>
             )
           }
