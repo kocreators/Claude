@@ -220,7 +220,7 @@ function PriceTable({ product }: { product: PrintProduct }) {
               {product.hasTiers && <th className="label px-3 py-3">Tier</th>}
               {showSides && <th className="label px-3 py-3">Printing</th>}
               {product.qtys.map((q) => (
-                <th key={q} className="label px-3 py-3 text-right">
+                <th key={q} className="label whitespace-nowrap px-3 py-3 text-right">
                   {q.toLocaleString('en-US')} {q === 1 ? 'pc' : 'pcs'}
                 </th>
               ))}
@@ -237,7 +237,7 @@ function PriceTable({ product }: { product: PrintProduct }) {
                   {product.qtys.map((q) => {
                     const v = set?.[String(q)]
                     return (
-                      <td key={q} className="px-3 py-3 text-right align-top">
+                      <td key={q} className="whitespace-nowrap px-3 py-3 text-right align-top">
                         {v == null ? (
                           <span className="text-ink/40">{rush ? 'No rush' : '—'}</span>
                         ) : (
